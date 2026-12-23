@@ -1,0 +1,82 @@
+<html>
+<head><meta charset="utf-8" /></head>
+<body>
+    <div>
+        <script type="text/javascript">window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
+        <script type="text/javascript" src="https://cdn.plot.ly/plotly-3.2.0.min.js"></script>
+        <div id="map" class="plotly-graph-div" style="height:700px; width:100%;"></div>
+        <script type="text/javascript" src="data.js"></script>
+        <script type="text/javascript">
+            const byName = Object.fromEntries(DATA.countries.map(c => [c.name, c]));
+            const maxParticipants = Math.max(...DATA.countries.map(c => c.participants));
+
+            const links = DATA.links.map(([a, b, studies]) => ({
+                type: "scattergeo",
+                mode: "lines",
+                hoverinfo: "text",
+                hovertext: `${a} ↔ ${b}<br>Studies: ${studies}`,
+                lat: [byName[a].lat, byName[b].lat],
+                lon: [byName[a].lon, byName[b].lon],
+                line: { color: "rgba(100, 100, 100, 0.4)", width: 0.5 + 0.5 * studies },
+                showlegend: false
+            }));
+
+            const countries = {
+                type: "scattergeo",
+                mode: "markers",
+                name: "Countries",
+                hoverinfo: "text",
+                text: DATA.countries.map(c => c.name),
+                hovertext: DATA.countries.map(c =>
+                    `<b>${c.name}</b><br>Participants: ${c.participants}<br>Total Studies: ${c.studies}<br>Same-Country: ${(100 * c.singleCountryStudies / c.studies).toFixed(1)}%`),
+                lat: DATA.countries.map(c => c.lat),
+                lon: DATA.countries.map(c => c.lon),
+                marker: {
+                    size: DATA.countries.map(c => 10 + 50 * c.participants / maxParticipants),
+                    sizemode: "diameter",
+                    color: DATA.countries.map(c => c.singleCountryStudies / c.studies),
+                    colorscale: [[0, "rgb(255, 100, 100)"], [0.5, "rgb(100, 150, 255)"], [1, "rgb(0, 100, 255)"]],
+                    colorbar: { len: 0.7, thickness: 15, outlinewidth: 0, ticks: "", title: { text: "Same-Country<br>Proportion" } },
+                    line: { color: "white", width: 0.5 }
+                }
+            };
+
+            const layout = {
+                title: {
+                    text: "Global TB Trials Research Network<br><sub>Bubble size = Participants | Color = Same-country studies proportion | Lines = Collaborations</sub>",
+                    x: 0.5,
+                    xanchor: "center"
+                },
+                font: { color: "#2a3f5f" },
+                hovermode: "closest",
+                hoverlabel: { align: "left" },
+                paper_bgcolor: "white",
+                geo: {
+                    projection: { type: "natural earth" },
+                    bgcolor: "white",
+                    showland: true,
+                    landcolor: "rgb(243, 243, 243)",
+                    coastlinecolor: "rgb(204, 204, 204)",
+                    showcountries: true,
+                    countrycolor: "rgb(204, 204, 204)",
+                    subunitcolor: "white",
+                    showlakes: true,
+                    lakecolor: "rgb(255, 255, 255)",
+                    showocean: true,
+                    oceancolor: "rgb(230, 245, 255)",
+                    resolution: 50
+                },
+                margin: { l: 0, r: 0, t: 80, b: 0 },
+                height: 700
+            };
+
+            Plotly.newPlot("map", [...links, countries], layout, { responsive: true });
+        </script>
+    </div>
+
+    <div style="text-align: center; padding: 15px 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; color: #666; border-top: 1px solid #eee; margin-top: 10px;">
+        Prepared by <a href="https://www.linkedin.com/in/emilianomancuso" target="_blank" style="color: #0077B5; text-decoration: none;">Mancuso E.</a> as part of manuscript <a href="https://www.linkedin.com/in/ilaria-motta-a4483195/" target="_blank" style="color: #0077B5; text-decoration: none; font-weight: bold;">Motta I.</a>, et al.<br>
+        <span style="font-size: 11px; color: #888; font-style: italic;">"Global tuberculosis treatment trials do not reflect the global burden of disease: a systematic review of randomised controlled trials"</span>
+    </div>
+</body>
+</html>
